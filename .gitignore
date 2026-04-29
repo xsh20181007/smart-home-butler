@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Data
+data/*.db
+data/*.log
+data/*.json
+
+# Config (keep example)
+config/config.yaml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local

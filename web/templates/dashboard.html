@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏠 SmartHome Butler</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0f1923;
+            --card: #1a2634;
+            --card-hover: #223344;
+            --accent: #4fc3f7;
+            --accent2: #81c784;
+            --warn: #ffb74d;
+            --danger: #e57373;
+            --text: #e0e0e0;
+            --text-dim: #90a4ae;
+            --border: #2d3f50;
+            --radius: 12px;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a2634 0%, #0d1b2a 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 { font-size: 20px; }
+        .header h1 span { color: var(--accent); }
+        .header-status {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent2);
+            margin-right: 6px;
+        }
+        /* Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .full-width { grid-column: 1 / -1; }
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .card-body { padding: 16px 18px; }
+        /* Device Grid */
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+        }
+        .device-card {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        .device-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .device-card.on { border-color: var(--accent2); }
+        .device-icon { font-size: 28px; margin-bottom: 6px; }
+        .device-name { font-size: 12px; color: var(--text-dim); }
+        .device-status { font-size: 11px; margin-top: 4px; }
+        .device-status.on { color: var(--accent2); }
+        .device-status.off { color: var(--text-dim); }
+        /* Scene Buttons */
+        .scene-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .scene-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 10px;
+            color: var(--text);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .scene-btn:hover {
+            border-color: var(--accent);
+            background: var(--card-hover);
+        }
+        .scene-btn .icon { font-size: 24px; display: block; margin-bottom: 6px; }
+        .scene-btn .name { font-size: 12px; }
+        /* Stats */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        .stat-item {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+        /* Chat */
+        .chat-box {
+            height: 300px;
+            overflow-y: auto;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+        .chat-msg {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            max-width: 80%;
+        }
+        .chat-msg.user {
+            background: var(--accent);
+            color: #000;
+            margin-left: auto;
+            text-align: right;
+        }
+        .chat-msg.bot {
+            background: var(--card-hover);
+        }
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+        }
+        .chat-input {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+        .chat-input:focus { border-color: var(--accent); }
+        .chat-send {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        /* Security */
+        .sec-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .sec-icon { font-size: 32px; }
+        .sec-label { font-weight: 600; }
+        .sec-state { font-size: 12px; color: var(--text-dim); }
+        .sec-btns { display: flex; gap: 8px; margin-top: 8px; }
+        .sec-btn {
+            padding: 6px 16px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .sec-btn.active { border-color: var(--accent2); color: var(--accent2); }
+        /* Weather */
+        .weather-main {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+        .weather-icon { font-size: 48px; }
+        .weather-temp { font-size: 36px; font-weight: 700; }
+        .weather-desc { font-size: 13px; color: var(--text-dim); }
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .weather-detail {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .weather-detail .val { font-size: 16px; font-weight: 600; color: var(--accent); }
+        /* Renovation */
+        .reno-progress {
+            height: 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+        .reno-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        .reno-stages {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .reno-stage {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            background: var(--bg);
+        }
+        .reno-stage.done { background: var(--accent2); color: #000; }
+        .reno-stage.active { background: var(--accent); color: #000; }
+        /* Events */
+        .event-list { max-height: 200px; overflow-y: auto; }
+        .event-item {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .event-time { color: var(--text-dim); }
+        .event-type { padding: 2px 6px; border-radius: 3px; font-size: 10px; }
+        .event-type.info { background: #1a3a4a; color: var(--accent); }
+        .event-type.warn { background: #3a2a1a; color: var(--warn); }
+        .event-type.critical { background: #3a1a1a; color: var(--danger); }
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏠 <span>SmartHome</span> Butler</h1>
+        <div class="header-status">
+            <span><span class="status-dot"></span>系统在线</span>
+            <span id="header-time"></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 状态概览 -->
+        <div class="card full-width">
+            <div class="card-header">📊 家庭概览</div>
+            <div class="card-body">
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-temp">--°C</div>
+                        <div class="stat-label">室内温度</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-humidity">--%</div>
+                        <div class="stat-label">室内湿度</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-power">--W</div>
+                        <div class="stat-label">当前功耗</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-energy">--kWh</div>
+                        <div class="stat-label">今日用电</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 设备控制 -->
+        <div class="card">
+            <div class="card-header">💡 设备控制</div>
+            <div class="card-body">
+                <div class="device-grid" id="device-grid"></div>
+            </div>
+        </div>
+
+        <!-- 场景 -->
+        <div class="card">
+            <div class="card-header">🎬 快捷场景</div>
+            <div class="card-body">
+                <div class="scene-grid" id="scene-grid"></div>
+            </div>
+        </div>
+
+        <!-- 安防 -->
+        <div class="card">
+            <div class="card-header">🔒 安防系统</div>
+            <div class="card-body">
+                <div class="sec-status">
+                    <div class="sec-icon" id="sec-icon">🛡️</div>
+                    <div>
+                        <div class="sec-label" id="sec-label">未布防</div>
+                        <div class="sec-state" id="sec-state">所有门窗已关闭</div>
+                    </div>
+                </div>
+                <div class="sec-btns">
+                    <button class="sec-btn" onclick="armSecurity('away')">离家布防</button>
+                    <button class="sec-btn" onclick="armSecurity('home')">在家布防</button>
+                    <button class="sec-btn" onclick="disarmSecurity()">撤防</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 天气 -->
+        <div class="card">
+            <div class="card-header">🌤️ 天气</div>
+            <div class="card-body">
+                <div class="weather-main">
+                    <div class="weather-icon" id="weather-icon">☀️</div>
+                    <div>
+                        <div class="weather-temp" id="weather-temp">--°C</div>
+                        <div class="weather-desc" id="weather-desc">加载中...</div>
+                    </div>
+                </div>
+                <div class="weather-details">
+                    <div class="weather-detail">
+                        <div class="val" id="w-humidity">--%</div>
+                        <div>湿度</div>
+                    </div>
+                    <div class="weather-detail">
+                        <div class="val" id="w-wind">--km/h</div>
+                        <div>风速</div>
+                    </div>
+                    <div class="weather-detail">
+                        <div class="val" id="w-uv">--</div>
+                        <div>紫外线</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 能耗 -->
+        <div class="card">
+            <div class="card-header">⚡ 能耗监控</div>
+            <div class="card-body">
+                <div id="energy-chart" style="height: 160px; display: flex; align-items: flex-end; gap: 4px; padding-top: 10px;"></div>
+                <div style="margin-top: 10px; font-size: 12px; color: var(--text-dim);" id="energy-tips"></div>
+            </div>
+        </div>
+
+        <!-- 装修进度 -->
+        <div class="card">
+            <div class="card-header">🔧 装修进度</div>
+            <div class="card-body">
+                <div style="font-size: 14px; margin-bottom: 8px;" id="reno-name">暂无项目</div>
+                <div class="reno-progress">
+                    <div class="reno-bar" id="reno-bar" style="width: 0%"></div>
+                </div>
+                <div style="font-size: 12px; color: var(--text-dim); margin-bottom: 8px;" id="reno-percent">0%</div>
+                <div class="reno-stages" id="reno-stages"></div>
+            </div>
+        </div>
+
+        <!-- 智能助手 -->
+        <div class="card full-width">
+            <div class="card-header">🤖 智能助手</div>
+            <div class="card-body">
+                <div class="chat-box" id="chat-box">
+                    <div class="chat-msg bot">你好！我是你的智能家居管家，有什么可以帮你的？</div>
+                </div>
+                <div class="chat-input-row">
+                    <input class="chat-input" id="chat-input" placeholder="输入指令，例如：打开客厅灯、设置睡眠模式..." onkeypress="if(event.key==='Enter')sendCommand()">
+                    <button class="chat-send" onclick="sendCommand()">发送</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 事件日志 -->
+        <div class="card full-width">
+            <div class="card-header">📋 事件日志</div>
+            <div class="card-body">
+                <div class="event-list" id="event-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '';
+        let ws = null;
+
+        // ============ WebSocket ============
+        function connectWS() {
+            ws = new WebSocket(`ws://${location.host}/ws`);
+            ws.onmessage = (e) => {
+                const data = JSON.parse(e.data);
+                if (data.type === 'response') {
+                    addChat('bot', data.data);
+                }
+            };
+            ws.onclose = () => setTimeout(connectWS, 3000);
+        }
+        connectWS();
+
+        // ============ Chat ============
+        function addChat(role, text) {
+            const box = document.getElementById('chat-box');
+            const msg = document.createElement('div');
+            msg.className = `chat-msg ${role}`;
+            msg.textContent = typeof text === 'object' ? JSON.stringify(text) : text;
+            box.appendChild(msg);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendCommand() {
+            const input = document.getElementById('chat-input');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+            addChat('user', cmd);
+            input.value = '';
+            try {
+                const resp = await fetch(`${API}/api/command`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({command: cmd}),
+                });
+                const data = await resp.json();
+                addChat('bot', data.response || data);
+            } catch(e) {
+                addChat('bot', '⚠️ 连接失败: ' + e.message);
+            }
+        }
+
+        // ============ Devices ============
+        const deviceIcons = {
+            light: '💡', switch: '🔌', sensor: '📡', thermostat: '🌡️',
+            air_conditioner: '❄️', curtain: '🪟', fan: '🌀', tv: '📺',
+            speaker: '🔊', lock: '🔒', camera: '📷', plug: '🔌',
+            humidifier: '💨', air_purifier: '🌬️', vacuum: '🤖',
+            water_heater: '🔥', other: '⚙️',
+        };
+
+        async function loadDevices() {
+            try {
+                const resp = await fetch(`${API}/api/devices`);
+                const data = await resp.json();
+                const grid = document.getElementById('device-grid');
+                grid.innerHTML = '';
+                (data.devices || []).forEach(d => {
+                    const isOn = d.state?.power === true;
+                    grid.innerHTML += `
+                        <div class="device-card ${isOn ? 'on' : ''}" onclick="toggleDevice('${d.id}', ${!isOn})">
+                            <div class="device-icon">${deviceIcons[d.type] || '⚙️'}</div>
+                            <div class="device-name">${d.name}</div>
+                            <div class="device-status ${isOn ? 'on' : 'off'}">${isOn ? '开启' : '关闭'}</div>
+                        </div>`;
+                });
+            } catch(e) { console.error('加载设备失败', e); }
+        }
+
+        async function toggleDevice(id, on) {
+            await fetch(`${API}/api/devices/control`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({device_id: id, command: on ? 'on' : 'off'}),
+            });
+            loadDevices();
+        }
+
+        // ============ Scenes ============
+        const sceneIcons = {
+            scene_home: '🏠', scene_leave: '🚪', scene_sleep: '🌙',
+            scene_wake: '☀️', scene_movie: '🎬', scene_party: '🎉',
+        };
+
+        async function loadScenes() {
+            try {
+                const resp = await fetch(`${API}/api/scenes`);
+                const data = await resp.json();
+                const grid = document.getElementById('scene-grid');
+                grid.innerHTML = '';
+                (data.scenes || []).forEach(s => {
+                    grid.innerHTML += `
+                        <div class="scene-btn" onclick="activateScene('${s.id}')">
+                            <span class="icon">${s.icon || sceneIcons[s.id] || '🎬'}</span>
+                            <span class="name">${s.name}</span>
+                        </div>`;
+                });
+            } catch(e) { console.error('加载场景失败', e); }
+        }
+
+        async function activateScene(id) {
+            await fetch(`${API}/api/scenes/activate`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({scene_id: id}),
+            });
+            addChat('bot', `✅ 场景已激活`);
+        }
+
+        // ============ Security ============
+        async function loadSecurity() {
+            try {
+                const resp = await fetch(`${API}/api/security`);
+                const data = await resp.json();
+                document.getElementById('sec-label').textContent =
+                    data.state === 'disarmed' ? '未布防' : data.state === 'armed_away' ? '离家布防' : '在家布防';
+                document.getElementById('sec-icon').textContent = data.armed ? '🛡️' : '🔓';
+            } catch(e) {}
+        }
+
+        async function armSecurity(mode) {
+            await fetch(`${API}/api/security/arm?mode=${mode}`, {method: 'POST'});
+            loadSecurity();
+        }
+        async function disarmSecurity() {
+            await fetch(`${API}/api/security/disarm`, {method: 'POST'});
+            loadSecurity();
+        }
+
+        // ============ Weather ============
+        async function loadWeather() {
+            try {
+                const resp = await fetch(`${API}/api/weather`);
+                const data = await resp.json();
+                document.getElementById('weather-temp').textContent = `${data.temperature || '--'}°C`;
+                document.getElementById('weather-desc').textContent = data.condition || '';
+                document.getElementById('w-humidity').textContent = `${data.humidity || '--'}%`;
+                document.getElementById('w-wind').textContent = `${data.wind_speed || '--'}km/h`;
+                document.getElementById('w-uv').textContent = data.uv_index || '--';
+            } catch(e) {}
+        }
+
+        // ============ Energy ============
+        async function loadEnergy() {
+            try {
+                const resp = await fetch(`${API}/api/energy`);
+                const data = await resp.json();
+                document.getElementById('stat-power').textContent = `${data.watts || 0}W`;
+                document.getElementById('stat-energy').textContent = `${data.kwh_today || 0}kWh`;
+
+                const chart = document.getElementById('energy-chart');
+                chart.innerHTML = '';
+                const devices = data.devices || {};
+                const maxW = Math.max(...Object.values(devices).map(d => d.watts), 1);
+                Object.entries(devices).slice(0, 12).forEach(([id, d]) => {
+                    const h = Math.max(4, (d.watts / maxW) * 140);
+                    chart.innerHTML += `
+                        <div style="flex:1; text-align:center;">
+                            <div style="background:var(--accent); height:${h}px; border-radius:4px 4px 0 0; transition:height 0.3s;"></div>
+                            <div style="font-size:10px; color:var(--text-dim); margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${d.name}</div>
+                        </div>`;
+                });
+            } catch(e) {}
+        }
+
+        // ============ Renovation ============
+        async function loadRenovation() {
+            try {
+                const resp = await fetch(`${API}/api/renovation`);
+                const data = await resp.json();
+                const projects = data.projects || [];
+                if (projects.length > 0) {
+                    const p = projects[0];
+                    document.getElementById('reno-name').textContent = p.name;
+                    document.getElementById('reno-bar').style.width = `${p.progress}%`;
+                    document.getElementById('reno-percent').textContent = `${p.progress}%`;
+                    const stages = document.getElementById('reno-stages');
+                    stages.innerHTML = '';
+                    (p.stages || []).forEach(s => {
+                        const cls = s.status === 'completed' ? 'done' : s.status === 'in_progress' ? 'active' : '';
+                        stages.innerHTML += `<span class="reno-stage ${cls}">${s.name}</span>`;
+                    });
+                }
+            } catch(e) {}
+        }
+
+        // ============ Events ============
+        async function loadEvents() {
+            try {
+                const resp = await fetch(`${API}/api/security`);
+                const data = await resp.json();
+                const list = document.getElementById('event-list');
+                list.innerHTML = '';
+                (data.recent_events || []).forEach(e => {
+                    list.innerHTML += `
+                        <div class="event-item">
+                            <span>${e.message}</span>
+                            <span class="event-time">${e.time?.split('T')[1]?.split('.')[0] || ''}</span>
+                        </div>`;
+                });
+            } catch(e) {}
+        }
+
+        // ============ Header Time ============
+        function updateTime() {
+            document.getElementById('header-time').textContent =
+                new Date().toLocaleString('zh-CN', {hour12: false});
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // ============ Init ============
+        async function init() {
+            await Promise.all([
+                loadDevices(), loadScenes(), loadSecurity(),
+                loadWeather(), loadEnergy(), loadRenovation(), loadEvents()
+            ]);
+        }
+        init();
+        setInterval(() => {
+            loadDevices(); loadSecurity(); loadEnergy(); loadEvents();
+        }, 30000);
+    </script>
+</body>
+</html>

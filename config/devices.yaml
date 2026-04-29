@@ -1,0 +1,118 @@
+# 设备注册表
+# 运行 python -m scripts.discovery 自动发现设备
+
+devices:
+  # ===== 客厅 =====
+  - id: light_living
+    name: 客厅主灯
+    type: light
+    room: 客厅
+    integration: mqtt
+    capabilities: [on, off, dim, color]
+
+  - id: light_ambient
+    name: 氛围灯带
+    type: light
+    room: 客厅
+    integration: mqtt
+    capabilities: [on, off, dim, color, rgb]
+
+  - id: ac_living
+    name: 客厅空调
+    type: air_conditioner
+    room: 客厅
+    integration: mqtt
+    capabilities: [on, off, set]
+
+  - id: curtain_living
+    name: 客厅窗帘
+    type: curtain
+    room: 客厅
+    integration: mqtt
+    capabilities: [open, close, stop]
+
+  - id: tv_living
+    name: 客厅电视
+    type: tv
+    room: 客厅
+    integration: mqtt
+    capabilities: [on, off]
+
+  - id: sensor_living
+    name: 客厅传感器
+    type: sensor
+    room: 客厅
+    integration: mqtt
+    capabilities: [temperature, humidity, pm25]
+
+  # ===== 卧室 =====
+  - id: light_bedroom
+    name: 卧室灯
+    type: light
+    room: 卧室
+    integration: mqtt
+    capabilities: [on, off, dim]
+
+  - id: ac_bedroom
+    name: 卧室空调
+    type: air_conditioner
+    room: 卧室
+    integration: mqtt
+    capabilities: [on, off, set]
+
+  - id: curtain_bedroom
+    name: 卧室窗帘
+    type: curtain
+    room: 卧室
+    integration: mqtt
+    capabilities: [open, close, stop]
+
+  - id: sensor_bedroom
+    name: 卧室传感器
+    type: sensor
+    room: 卧室
+    integration: mqtt
+    capabilities: [temperature, humidity]
+
+  # ===== 全屋 =====
+  - id: door_lock
+    name: 智能门锁
+    type: lock
+    room: 入户
+    integration: mqtt
+    capabilities: [lock, unlock]
+
+  - id: camera_door
+    name: 门口摄像头
+    type: camera
+    room: 入户
+    integration: mqtt
+    capabilities: [snapshot, record]
+
+  - id: smoke_sensor
+    name: 烟雾报警器
+    type: sensor
+    room: 厨房
+    integration: mqtt
+    capabilities: [smoke]
+
+  - id: water_sensor
+    name: 水浸传感器
+    type: sensor
+    room: 卫生间
+    integration: mqtt
+    capabilities: [water_leak]
+
+  - id: air_purifier
+    name: 空气净化器
+    type: air_purifier
+    room: 客厅
+    integration: mqtt
+    capabilities: [on, off, auto]
+
+  - id: speaker
+    name: 智能音箱
+    type: speaker
+    room: 客厅
+    integration: mqtt
+    capabilities: [play, pause, volume]
